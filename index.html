@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minor Project 04 — Web Application Security Vulnerabilities</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1120;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem 2rem;
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 1.25rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.75rem;
+    }
+    h1 { margin: 0 0 0.5rem; font-size: 2rem; line-height: 1.2; }
+    .subtitle { color: var(--muted); margin: 0; max-width: 760px; }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    nav a {
+      display: inline-block;
+      padding: 0.75rem 0.9rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+    nav a:hover { color: var(--accent); }
+    main { padding: 2rem 0 4rem; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+    h3 { margin: 1.1rem 0 0.4rem; font-size: 1rem; color: var(--text); }
+    p { margin: 0 0 0.75rem; }
+    ul, ol { margin: 0.45rem 0 0.75rem 1.25rem; padding: 0; }
+    li { margin-bottom: 0.35rem; }
+    code {
+      background: var(--surface-alt);
+      padding: 0.12rem 0.4rem;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      color: #7dd3fc;
+    }
+    pre {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin: 0.75rem 0;
+    }
+    .table-wrap { overflow-x: auto; margin: 0.75rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .high { background: rgba(248,113,113,0.18); color: var(--danger); }
+    .med { background: rgba(251,191,36,0.18); color: var(--warn); }
+    .callout {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      margin: 0.75rem 0;
+      font-size: 0.92rem;
+    }
+    .print-btn {
+      width: auto;
+      margin-top: 1rem;
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.6rem 1.15rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: var(--accent-soft); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    @media print {
+      body { background: #ffffff; color: #0f172a; }
+      header { background: #f8fafc; border-bottom: 1px solid #cbd5e1; }
+      nav, .print-btn { display: none; }
+      section { background: #ffffff; border: 1px solid #cbd5e1; break-inside: avoid; }
+      code, pre, .callout, th { background: #f1f5f9; color: #0f172a; }
+      h2, th { color: #0369a1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="badge">MINOR PROJECT 04 &bull; WEB APPLICATION SECURITY</div>
+      <h1>Web Application Security Vulnerabilities Lab Report</h1>
+      <p class="subtitle">Identification, assessment, authorized demonstration, and remediation of Insecure Direct Object Reference (IDOR/BOLA), CORS Misconfiguration, and Unrestricted File Upload in a controlled lab environment.</p>
+      <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <a href="#s1">1. Scope &amp; Lab Setup</a>
+      <a href="#s2">2. IDOR / BOLA</a>
+      <a href="#s3">3. CORS Misconfiguration</a>
+      <a href="#s4">4. Unrestricted File Upload</a>
+      <a href="#s5">5. Risk Matrix</a>
+      <a href="#s6">6. Evidence Checklist</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section id="s1">
+      <h2>1. Scope &amp; Controlled Lab Environment</h2>
+      <p>All testing in this report is conducted strictly inside authorized, isolated training environments (e.g., OWASP Juice Shop, DVWA, PortSwigger Web Security Academy, or local Docker labs) with no production or third-party targets involved.</p>
+      <div class="callout">
+        <strong>Assessment Methodology:</strong> Threat modeling &rarr; Request/response inspection (Burp Suite / DevTools) &rarr; Controlled proof-of-concept &rarr; Impact &amp; severity rating &rarr; Code/config remediation &amp; verification.
+      </div>
+    </section>
+
+    <section id="s2">
+      <h2>2. Insecure Direct Object Reference (IDOR / BOLA)</h2>
+      <p><strong>Summary:</strong> IDOR—mapped to API Security <em>Broken Object Level Authorization (BOLA)</em>—occurs when an application exposes internal object identifiers (such as <code>invoice_id</code> or <code>user_id</code>) and fails to verify whether the authenticated user owns the requested resource.</p>
+      <h3>Controlled Reproduction</h3>
+      <pre>GET /api/v1/invoices/1042 HTTP/1.1
+Host: lab.local
+Authorization: Bearer &lt;user_1001_token&gt;
+
+# Response (200 OK): Returns invoice data belonging to user_1002</pre>
+      <ul>
+        <li><strong>Impact:</strong> Unauthorized reading, modification, or deletion of other users' records (PII exposure, account takeover).</li>
+        <li><strong>Remediation:</strong> Enforce server-side ownership/RBAC checks on every query (<code>WHERE id = :id AND owner_id = :session_user_id</code>) and use indirect/non-guessable references where appropriate.</li>
+      </ul>
+    </section>
+
+    <section id="s3">
+      <h2>3. CORS Misconfiguration</h2>
+      <p><strong>Summary:</strong> Cross-Origin Resource Sharing (CORS) misconfigurations allow untrusted origins to read authenticated cross-origin responses from a web API or application.</p>
+      <h3>Controlled Reproduction</h3>
+      <pre>GET /api/v1/profile HTTP/1.1
+Host: lab.local
+Origin: https://evil-lab.example
+Cookie: session=abc123
+
+# Vulnerable Response Headers:
+Access-Control-Allow-Origin: https://evil-lab.example
+Access-Control-Allow-Credentials: true</pre>
+      <ul>
+        <li><strong>Impact:</strong> Malicious sites visited by an authenticated user can exfiltrate sensitive API responses via browser scripts.</li>
+        <li><strong>Remediation:</strong> Maintain a strict allowlist of trusted origins; never blindly reflect the <code>Origin</code> header; avoid pairing wildcard <code>*</code> with <code>Access-Control-Allow-Credentials: true</code>.</li>
+      </ul>
+    </section>
+
+    <section id="s4">
+      <h2>4. Unrestricted File Upload</h2>
+      <p><strong>Summary:</strong> Unrestricted file upload occurs when a server accepts user-supplied files without validating extension, MIME type, content signature, or storage isolation.</p>
+      <h3>Controlled Reproduction</h3>
+      <pre>POST /upload HTTP/1.1
+Host: lab.local
+Content-Type: multipart/form-data; boundary=----LabBoundary
+
+------LabBoundary
+Content-Disposition: form-data; name="avatar"; filename="test.php"
+Content-Type: application/x-php
+
+&lt;?php echo "LAB_UPLOAD_CHECK"; ?&gt;
+------LabBoundary--</pre>
+      <ul>
+        <li><strong>Impact:</strong> Potential Remote Code Execution (RCE), stored XSS via SVG/HTML uploads, or storage exhaustion.</li>
+        <li><strong>Remediation:</strong> Enforce strict allowlists, inspect magic bytes, rename files to UUIDs, store uploads outside the web root or on isolated object storage (e.g., S3 with <code>Content-Disposition: attachment</code>), and disable script execution in upload directories.</li>
+      </ul>
+    </section>
+
+    <section id="s5">
+      <h2>5. Risk Assessment &amp; Remediation Matrix</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Vulnerability</th><th>Severity</th><th>Primary Control</th><th>Verification Test</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>IDOR / BOLA</td><td><span class="pill high">High</span></td><td>Server-side object ownership &amp; policy checks</td><td>Confirm cross-user requests return <code>403 Forbidden</code>.</td></tr>
+            <tr><td>CORS Misconfiguration</td><td><span class="pill med">Medium</span></td><td>Strict origin allowlist &amp; credential rules</td><td>Verify untrusted <code>Origin</code> is rejected or omits credentials.</td></tr>
+            <tr><td>Unrestricted File Upload</td><td><span class="pill high">High</span></td><td>Allowlist, content inspection, non-exec storage</td><td>Confirm executable/HTML payloads are blocked or non-executable.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s6">
+      <h2>6. Evidence Checklist (Replace Before Final PDF)</h2>
+      <ul>
+        <li>Screenshot 1: Authorized IDOR/BOLA request &amp; <code>403</code> post-fix verification</li>
+        <li>Screenshot 2: CORS response headers before and after allowlist hardening</li>
+        <li>Screenshot 3: File upload rejection / isolated storage proof</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">Minor Project 04 &bull; Web Application Security Vulnerabilities</div>
+  </footer>
+</body>
+</html>
